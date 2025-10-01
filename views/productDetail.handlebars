@@ -1,0 +1,68 @@
+
+<h1>Detalle del Producto: {{product.nombre}}</h1>
+
+<div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; max-width: 600px; margin: 20px auto;">
+    <h2>{{product.nombre}}</h2>
+    <p><strong>Descripción:</strong> {{product.descripcion}}</p>
+    <p><strong>Precio:</strong> ${{product.precio}}</p>
+    <p><strong>Categoría:</strong> {{product.categoria}}</p>
+    <p><strong>Stock:</strong> {{product.stock}} unidades</p>
+    <p><strong>Disponibilidad:</strong> {{#if product.disponible}}En stock{{else}}Agotado{{/if}}</p>
+        <form id="addToCartForm">
+            <input type="hidden" name="productId" value="{{product._id}}">
+            <label for="quantity">Cantidad:</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{product.stock}}" style="width: 60px;">
+            <button type="submit" style="padding: 10px 15px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">Agregar al Carrito</button>
+        </form>
+        <p id="cartMessage" style="color: green; margin-top: 10px;"></p>
+    {{else}}
+        <p style="color: red;">Producto actualmente agotado.</p>
+    {{/if}}
+
+    <hr>
+    <a href="/products" style="display: inline-block; margin-top: 15px; padding: 10px 15px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;">Volver a la lista de productos</a>
+</div>
+
+
+<script>
+    document.getElementById('addToCartForm').addEventListener('submit', async function(event) {
+        event.preventDefault(); 
+
+        const productId = this.elements.productId.value;
+        const quantity = parseInt(this.elements.quantity.value);
+        const cartMessage = document.getElementById('cartMessage');
+
+        
+        const cartId = '66a5e1c0e3b9c7b2a9e2f4a5'; 
+
+        if (!cartId) {
+            cartMessage.textContent = 'Error: No se encontró un ID de carrito. Por favor, crea uno o inicia sesión.';
+            cartMessage.style.color = 'red';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ quantity: quantity }) 
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                cartMessage.textContent = 'Producto agregado/actualizado en el carrito.';
+                cartMessage.style.color = 'green';
+            } else {
+                cartMessage.textContent = `Error: ${data.message}`;
+                cartMessage.style.color = 'red';
+            }
+        } catch (error) {
+            console.error('Error al agregar al carrito:', error);
+            cartMessage.textContent = 'Error al conectar con el servidor para agregar al carrito.';
+            cartMessage.style.color = 'red';
+        }
+    });
+</script>

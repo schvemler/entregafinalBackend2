@@ -1,0 +1,49 @@
+<h1>Lista de Productos</h1>
+
+<form action="/products" method="GET">
+    <label for="limit">Productos por página:</label>
+    <input type="number" id="limit" name="limit" value="{{currentLimit}}" min="1">
+
+    <label for="query">Buscar (Nombre/Categoría/Disponibilidad):</label>
+    <input type="text" id="query" name="query" value="{{currentQuery}}">
+
+    <label for="sort">Ordenar por Precio:</label>
+    <select id="sort" name="sort">
+        <option value="">Sin orden</option>
+        <option value="asc" {{#if (eq currentSort 'asc')}}selected{{/if}}>Ascendente</option>
+        <option value="desc" {{#if (eq currentSort 'desc')}}selected{{/if}}>Descendente</option>
+    </select>
+    <button type="submit">Aplicar</button>
+</form>
+
+<hr>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        {{#each products}}
+            <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px;">
+                <h3>{{this.nombre}}</h3>
+                <p>Precio: ${{this.precio}}</p>
+                <p>Categoría: {{this.categoria}}</p>
+                <p>Stock: {{this.stock}}</p>
+                <p>Disponible: {{#if this.disponible}}Sí{{else}}No{{/if}}</p>
+                <a href="/products/{{this._id}}" style="display: block; margin-top: 10px; padding: 8px 12px; background-color: #007bff; color: white; text-align: center; text-decoration: none; border-radius: 5px;">Ver Detalle</a>
+            </div>
+        {{/each}}
+    </div>
+    <div style="margin-top: 20px; text-align: center;">
+        {{#if hasPrevPage}}
+            <a href="{{prevLink}}" style="margin-right: 10px; padding: 8px 12px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px;">Página Anterior</a>
+        {{/if}}
+
+        {{#each (range 1 totalPages)}}
+            <a href="{{buildPaginationLink this}}" style="margin: 0 5px; padding: 8px 12px; border: 1px solid #ccc; text-decoration: none; {{#if (eq this ../page)}}background-color: #007bff; color: white;{{else}}color: #007bff;{{/if}} border-radius: 5px;">{{this}}</a>
+        {{/each}}
+
+        {{#if hasNextPage}}
+            <a href="{{nextLink}}" style="margin-left: 10px; padding: 8px 12px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px;">Página Siguiente</a>
+        {{/if}}
+        <p>Página {{page}} de {{totalPages}}</p>
+    </div>
+
+{{else}}
+    <p>No hay productos para mostrar.</p>
+{{/if}}
